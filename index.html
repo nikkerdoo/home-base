@@ -75,6 +75,8 @@ h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.1;text-wrap:balance}
 .meal-row{display:flex;align-items:center;gap:10px;padding:4px 0}
 .meal-row span{flex:0 0 82px;font:700 13px var(--body);color:var(--muted)}
 .meal{flex:1}
+.mt{font-weight:600}
+.ann{border-color:color-mix(in srgb,var(--all) 45%,var(--line))}
 .shop{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .shop span{flex:1}
 .shop.done span{text-decoration:line-through;color:var(--muted)}
@@ -573,10 +575,12 @@ function homeView(){
   o += '<div class="card hhero"><div class="hello" style="font-size:28px;margin:0">' + greet() + '</div><div class="muted">' + longDate(td) + '</div><div class="pills" style="margin:10px 0"><span class="pill">Week ' + t.type + '</span><span class="pill j">' + stTxt + '</span></div><div class="kp">' +
     KIDS.map(function(k){ var c = dayCount(k, td); return '<div class="kpi" style="--c:var(--' + k.toLowerCase() + ');--ct:var(--' + k.toLowerCase() + '-t)"><b>' + k + '</b>' + (c.tot ? '<span>' + c.done + '/' + c.tot + '</span><div class="bar"><i style="width:' + Math.round(c.done / c.tot * 100) + '%"></i></div>' : '<span class="away">Away</span>') + '</div>'; }).join('') + '</div>' +
     (eventsOn(td).length ? '<div class="sec" style="margin-top:14px">Today</div>' + eventsBlock(td) : '') + '</div>';
-  // family board
+  // announcements + family notes
   var dayOpts = [['1','1 day'],['3','3 days'],['7','1 week'],['14','2 weeks'],['0','Stays up']];
-  o += '<div class="card"><div class="sec">Family board</div>' + (H.notes.length ? H.notes.slice().reverse().map(function(n){
-    return '<div class="note"><div class="g"><span>' + esc(n.text) + '</span><small>' + esc(n.author) + (n.expires ? ' · until ' + shortDate(parse(n.expires)) : '') + '</small></div><button class="x" data-act="hdelnote" data-id="' + esc(n.id) + '" aria-label="Remove note">×</button></div>'; }).join('') : '<div class="muted">Nothing posted. Leave a note for the family.</div>') +
+  var ann = H.notes.filter(function(n){ return n.kind === 'announce'; }), fam = H.notes.filter(function(n){ return n.kind !== 'announce'; });
+  function noteRow(n, canDel){ return '<div class="note"><div class="g"><span>' + esc(n.text) + '</span><small>' + esc(n.author) + (n.expires ? ' · until ' + shortDate(parse(n.expires)) : '') + '</small></div>' + (canDel ? '<button class="x" data-act="hdelnote" data-id="' + esc(n.id) + '" aria-label="Remove note">×</button>' : '') + '</div>'; }
+  if (ann.length) o += '<div class="card ann"><div class="sec">Announcements</div>' + ann.slice().reverse().map(function(n){ return noteRow(n, false); }).join('') + '</div>';
+  o += '<div class="card"><div class="sec">Family notes</div>' + (fam.length ? fam.slice().reverse().map(function(n){ return noteRow(n, true); }).join('') : '<div class="muted">Nothing posted. Leave a note for the family.</div>') +
     '<div class="hf"><input id="nt" placeholder="Write a note" maxlength="280" autocomplete="off">' + whoSel() + '<select id="nd">' + dayOpts.map(function(d){ return '<option value="' + d[0] + '"' + (d[0] === '7' ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</select><button class="btn k sm" data-act="hnote">Post</button></div></div>';
   // 3. countdowns
   var cds = S.events.filter(function(e){ return e.countdown === 'Y' && (e.endDate || e.date) >= (S.today || localISO()); }).sort(function(a, b){ return a.date < b.date ? -1 : 1; }).slice(0, 4);
@@ -590,10 +594,11 @@ function homeView(){
     (up.length ? '<div style="margin-top:10px">' + up.slice(0, 6).map(function(p){ var e = p[1]; return '<div class="ev"><i style="background:' + evColor(e) + '"></i><span><b>' + esc(e.title) + '</b> · ' + DOWN[(new Date(p[0]).getUTCDay() + 6) % 7].slice(0, 3) + ' ' + shortDate(p[0]).split(' ')[1] + evWhen(e) + '</span></div>'; }).join('') + '</div>' : '<div class="muted" style="margin-top:8px">Nothing else on the calendar this week.</div>') + '</div>';
   // streaks
   o += '<div class="card"><div class="sec">Streaks</div><div class="kp">' + KIDS.map(function(k){ var n = streak(k); return '<div class="kpi" style="--c:var(--' + k.toLowerCase() + ');--ct:var(--' + k.toLowerCase() + '-t)"><b>' + k + '</b><span class="fl">' + FLAME + n + '</span><small>' + (n === 1 ? 'day' : 'days') + ' in a row</small></div>'; }).join('') + '</div><div class="muted" style="font-size:13px;margin-top:8px">A day counts when the whole daily list is checked. Days Jayden is at Dad\'s do not break her streak.</div></div>';
-  // dinner
-  o += '<div class="card"><div class="sec">Dinner plan</div>' + [0,1,2,3,4,5,6].map(function(i){
+  // dinner (read only, parents edit in admin)
+  var meals = [0,1,2,3,4,5,6].map(function(i){
     var ms = td + i * DAYMS, d = iso(ms), m = H.meals.filter(function(x){ return x.id === d; })[0];
-    return '<div class="meal-row"><span>' + (i === 0 ? 'Tonight' : i === 1 ? 'Tomorrow' : DOWN[(new Date(ms).getUTCDay() + 6) % 7]) + '</span><input class="meal" data-d="' + d + '" value="' + esc(m ? m.meal : '') + '" placeholder="Add dinner" maxlength="80" autocomplete="off"></div>'; }).join('') + '</div>';
+    return m ? '<div class="meal-row"><span>' + (i === 0 ? 'Tonight' : i === 1 ? 'Tomorrow' : DOWN[(new Date(ms).getUTCDay() + 6) % 7]) + '</span><b class="mt">' + esc(m.meal) + '</b></div>' : ''; }).join('');
+  if (meals) o += '<div class="card"><div class="sec">Dinner plan</div>' + meals + '</div>';
   // shopping
   var items = H.shop.slice().sort(function(a, b){ return (a.done === 'Y') - (b.done === 'Y'); }), anyDone = items.some(function(s){ return s.done === 'Y'; });
   o += '<div class="card"><div class="sec">Shopping list</div>' + (items.length ? items.map(function(s){
@@ -616,10 +621,10 @@ document.addEventListener('keydown', function(e){
   var b = document.querySelector('[data-act=' + m + ']'); if (b) b.click();
 });
 document.addEventListener('change', function(e){
-  if (!e.target.classList || !e.target.classList.contains('meal')) return;
+  if (!e.target.classList || !e.target.classList.contains('meal-adm')) return;
   var d = e.target.getAttribute('data-d'), v = e.target.value.trim(), H = S.home;
   H.meals = H.meals.filter(function(x){ return x.id !== d; }); if (v) H.meals.push({ id: d, meal: v });
-  call('setMeal', { date: d, meal: v }).catch(function(err){ toast(err.message); });
+  call('setMeal', { date: d, meal: v, pin: A.pin }).catch(function(err){ toast(err.message); });
 });
 
 /* ===================== events (delegated) ===================== */
@@ -663,7 +668,7 @@ function extraDone(id, doIt){
 }
 
 /* ===================== admin ===================== */
-var A = { pin: '', tab: 'money', d: null, weekMon: null, err: '', newWho: [] };
+var A = { pin: '', role: 'main', tab: 'money', d: null, weekMon: null, err: '', newWho: [] };
 var adminEl = document.getElementById('admin');
 document.getElementById('gear').addEventListener('click', function(){
   adminEl.classList.add('on'); document.body.style.overflow = 'hidden';
@@ -677,6 +682,8 @@ function adminPin(msg){
 }
 async function loadAdmin(){
   try {
+    var lg = await call('login', { pin: A.pin }); A.role = lg.role;
+    if (A.role === 'partner'){ A.tab = 'home'; try { sessionStorage.setItem('hb-pin', A.pin); } catch(e){} adminPaint(); return; }
     var r = await call('adminLoad', { pin: A.pin });
     A.d = r; try { sessionStorage.setItem('hb-pin', A.pin); } catch(e){}
     if (!A.weekMon){ var tm = info(parse(S.today || localISO())); A.weekMon = tm.dow === 6 ? tm.mon : tm.mon - 7 * DAYMS; }
@@ -695,14 +702,14 @@ async function ensureAdminChecks(){
 }
 function adminAct(action, payload, okMsg){
   payload = payload || {}; payload.pin = A.pin;
-  return call(action, payload).then(function(){ if (okMsg) toast(okMsg); return call('adminLoad', { pin: A.pin }); })
-    .then(function(r){ A.d = r; return call('load', S.win || winFor(parse(localISO()))); })
+  return call(action, payload).then(function(){ if (okMsg) toast(okMsg); return A.role === 'partner' ? null : call('adminLoad', { pin: A.pin }); })
+    .then(function(r){ if (r) A.d = r; return call('load', S.win || winFor(parse(localISO()))); })
     .then(function(r){ applyLoad(r, S.win); adminPaint(); })
     .catch(function(err){ toast(err.message); });
 }
 function adminPaint(){
-  var tabs = [['money','Money'],['extras','Extra jobs'],['events','Events'],['settings','Settings']];
-  var body = A.tab === 'money' ? adminMoney() : A.tab === 'extras' ? adminExtras() : A.tab === 'events' ? adminEvents() : adminSettings();
+  var tabs = A.role === 'partner' ? [['home','Home']] : [['money','Money'],['extras','Extra jobs'],['events','Events'],['home','Home'],['settings','Settings']];
+  var body = A.tab === 'home' ? adminHome() : A.tab === 'money' ? adminMoney() : A.tab === 'extras' ? adminExtras() : A.tab === 'events' ? adminEvents() : adminSettings();
   var scroll = adminEl.scrollTop;
   adminEl.innerHTML = '<div class="a-wrap"><div class="a-top"><h1>Admin</h1><button class="iconbtn" data-a="close" aria-label="Close">✕</button></div><div class="atabs">' +
     tabs.map(function(t){ return '<button class="' + (A.tab === t[0] ? 'on' : '') + '" data-a="atab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' + body + '</div>';
@@ -763,8 +770,19 @@ function adminEvents(){
     return '<div class="lrow" style="--c:' + evColor(e) + '"><i class="d"></i><div class="g"><b>' + esc(e.title) + '</b><small>' + shortDate(parse(e.date)) + (e.endDate ? ' to ' + shortDate(parse(e.endDate)) : '') + (isAll(e) ? ' · All day' : e.time ? ' · ' + esc(e.time) : '') + (e.label ? ' · ' + esc(e.label) : '') + ' · ' + esc(e.who === 'All' ? 'Everyone' : e.who) + '</small></div><button class="btn ghost sm" data-a="edel" data-id="' + esc(e.id) + '">Delete</button></div>'; }).join('') : '<div class="muted">No events yet.</div>') + '</div>';
   return h;
 }
+function adminHome(){
+  var td = parse(S.today || localISO()), ann = S.home.notes.filter(function(n){ return n.kind === 'announce'; });
+  var dayOpts = [['1','1 day'],['3','3 days'],['7','1 week'],['14','2 weeks'],['0','Stays up']];
+  var h = '<div class="card"><div class="sec" style="color:var(--all)">Post an announcement</div><div class="f"><input class="grow" id="an" placeholder="What should everyone know?" maxlength="280" autocomplete="off"></div><div class="f"><select id="ad">' + dayOpts.map(function(d){ return '<option value="' + d[0] + '"' + (d[0] === '7' ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</select></div><button class="btn" data-a="annadd">Post</button></div>';
+  h += '<div class="card"><div class="sec" style="color:var(--muted)">Up now</div>' + (ann.length ? ann.map(function(n){
+    return '<div class="lrow"><div class="g"><b>' + esc(n.text) + '</b><small>' + esc(n.author) + (n.expires ? ' · until ' + shortDate(parse(n.expires)) : ' · stays up') + '</small></div><button class="btn ghost sm" data-a="anndel" data-id="' + esc(n.id) + '">Remove</button></div>'; }).join('') : '<div class="muted">No announcements.</div>') + '</div>';
+  h += '<div class="card"><div class="sec" style="color:var(--all)">Dinner plan</div>' + [0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(function(i){
+    var ms = td + i * DAYMS, d = iso(ms), m = S.home.meals.filter(function(x){ return x.id === d; })[0];
+    return '<div class="meal-row"><span>' + DOWN[(new Date(ms).getUTCDay() + 6) % 7].slice(0, 3) + ' ' + shortDate(ms).split(' ')[1] + '</span><input class="meal meal-adm" data-d="' + d + '" value="' + esc(m ? m.meal : '') + '" placeholder="Add dinner" maxlength="80" autocomplete="off"></div>'; }).join('') + '</div>';
+  return h;
+}
 function adminSettings(){
-  return '<div class="card"><div class="sec" style="color:var(--all)">Change your PIN</div><div class="f"><input id="np1" type="password" inputmode="numeric" maxlength="12" placeholder="New PIN" autocomplete="off"><input id="np2" type="password" inputmode="numeric" maxlength="12" placeholder="Type it again" autocomplete="off"></div><button class="btn" data-a="pinsave">Save PIN</button></div>' + adminHelp();
+  return '<div class="card"><div class="sec" style="color:var(--all)">Corey\'s PIN</div><div class="muted" style="margin-bottom:8px">Lets him post announcements and plan dinners. Nothing else.</div><div class="f"><input id="pp1" type="password" inputmode="numeric" maxlength="12" placeholder="His PIN (4 to 12 numbers)" autocomplete="off"></div><button class="btn" data-a="ppsave">Save his PIN</button> <button class="btn ghost" data-a="ppoff">Turn off</button></div><div class="card"><div class="sec" style="color:var(--all)">Change your PIN</div><div class="f"><input id="np1" type="password" inputmode="numeric" maxlength="12" placeholder="New PIN" autocomplete="off"><input id="np2" type="password" inputmode="numeric" maxlength="12" placeholder="Type it again" autocomplete="off"></div><button class="btn" data-a="pinsave">Save PIN</button></div>' + adminHelp();
 }
 function adminHelp(){
   return '<div class="card help"><p><b>Weekly pay.</b> Open the Money tab after a week ends, check what each kid finished, then tap Approve. The amount lands on what you owe. Change the amount first if it was not a full week.</p><p><b>Extra jobs.</b> Post a job with a price. A kid taps "I did it" and it shows up under Money. Approve it to add it to what you owe, or send it back.</p><p><b>Paying out.</b> Tap Mark paid on a kid\'s card. It subtracts from what you owe and stays in the ledger. Remove undoes any entry.</p><p><b>Pay rates, app name, Week A start.</b> They live on the Config tab of the Google Sheet. Change them there. The PIN can be changed above.</p><p><b>Custody changes.</b> The Jayden schedule follows the 2-2-3 rotation. If a holiday swaps days, add an event so everyone sees it.</p></div>';
@@ -785,6 +803,10 @@ adminEl.addEventListener('click', function(e){
   var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), k = b.getAttribute('data-k'), val = function(i){ var x = document.getElementById(i); return x ? x.value : ''; };
   if (a === 'close') closeAdmin();
   else if (a === 'pin'){ A.pin = val('pinin'); loadAdmin(); }
+  else if (a === 'annadd'){ var at = val('an'); if (at.trim()) adminAct('addAnnouncement', { text: at, days: val('ad'), author: A.role === 'partner' ? 'Dad' : 'Mom' }, 'Posted.'); }
+  else if (a === 'anndel') adminAct('deleteNote', { id: id }, 'Removed.');
+  else if (a === 'ppsave'){ var pv = val('pp1'); adminAct('setPartnerPin', { newPin: pv }, 'Saved.'); }
+  else if (a === 'ppoff') adminAct('setPartnerPin', { newPin: '' }, 'Turned off.');
   else if (a === 'atab'){ A.tab = b.getAttribute('data-t'); adminPaint(); }
   else if (a === 'chip'){ var t = document.getElementById('xt'); t.value = b.getAttribute('data-n'); document.getElementById('xp').focus(); }
   else if (a === 'xadd'){ var who = A.newWho.slice(); A.newWho = []; adminAct('saveExtra', { title: val('xt'), price: val('xp'), who: who }, 'Posted.'); }
