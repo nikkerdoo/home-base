@@ -434,7 +434,7 @@ function applyLoad(r, w){
 }
 async function boot(){
   S.kid = store('hb-kid') || null; if (KIDS.indexOf(S.kid) < 0) S.kid = null;
-  S.date = localISO(); S.month = S.date.slice(0, 7); S.mday = S.date;
+  S.date = localISO(); S.month = S.date.slice(0, 7); S.mday = S.date; S.loadedDay = S.date;
   try {
     var w = winFor(parse(S.date));
     var r = await call('load', w);
@@ -455,7 +455,7 @@ async function refresh(force){
   var ae = document.activeElement; if (force !== true && ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && document.getElementById('view').contains(ae)) return;
   try { var w = winFor(parse(S.date)); var r = await call('load', w); applyLoad(r, w); if (!document.getElementById('admin').classList.contains('on')) paint(); } catch(e){}
 }
-document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
+document.addEventListener('visibilitychange', function(){ if (document.hidden) return; var t = localISO(); if (S.loadedDay && S.loadedDay !== t){ S.loadedDay = t; S.date = t; S.month = t.slice(0, 7); S.mday = t; paint(); } refresh(); });
 setInterval(function(){ refresh(); }, 90000);
 
 /* ===================== views ===================== */
@@ -653,7 +653,7 @@ function homeView(){
     return '<button class="wd st-' + x.st + (ms === td ? ' tod' : '') + '" data-act="open" data-d="' + iso(ms) + '"><small>' + DOWN[i].slice(0, 1) + '</small><b>' + new Date(ms).getUTCDate() + '</b><i>' + (n ? '•' : '') + '</i></button>'; }).join('') + '</div><div class="legend" style="margin:8px 0 0"><span><u class="a"></u>Jayden is here</span></div>' +
     (up.length ? '<div style="margin-top:10px">' + up.slice(0, 6).map(function(p){ var e = p[1]; return '<div class="ev"><i style="background:' + evColor(e) + '"></i><span><b>' + esc(e.title) + '</b> · ' + DOWN[(new Date(p[0]).getUTCDay() + 6) % 7].slice(0, 3) + ' ' + shortDate(p[0]).split(' ')[1] + evWhen(e) + '</span></div>'; }).join('') + '</div>' : '<div class="muted" style="margin-top:8px">Nothing else on the calendar this week.</div>') + '</div>';
   // streaks
-  o += '<div class="card"><div class="sec">Streaks</div><div class="kp">' + KIDS.map(function(k){ var n = streak(k); return '<div class="kpi" style="--c:var(--' + k.toLowerCase() + ');--ct:var(--' + k.toLowerCase() + '-t)"><b>' + k + '</b><span class="fl">' + FLAME + n + '</span><small>' + (n === 1 ? 'day' : 'days') + ' in a row</small></div>'; }).join('') + '</div><div class="muted" style="font-size:13px;margin-top:8px">A day counts when the whole daily list is checked. Days Jayden is at Dad\'s do not break her streak.</div></div>';
+  o += '<div class="card"><div class="sec">Streaks</div><div class="kp">' + KIDS.map(function(k){ var n = streak(k); return '<div class="kpi" style="--c:var(--' + k.toLowerCase() + ');--ct:var(--' + k.toLowerCase() + '-t)"><b>' + k + '</b><span class="fl">' + FLAME + n + '</span><small>' + (n === 1 ? 'day' : 'days') + ' in a row</small></div>'; }).join('') + '</div><div class="muted" style="font-size:13px;margin-top:8px">A day counts when the whole daily list is checked.</div></div>';
   // dinner (read only, parents edit in admin)
   var meals = [0,1,2,3,4,5,6].map(function(i){
     var ms = td + i * DAYMS, d = iso(ms), m = H.meals.filter(function(x){ return x.id === d; })[0];
