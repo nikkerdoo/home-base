@@ -103,6 +103,11 @@ button.brand{background:none;border:0;padding:0;color:inherit;cursor:pointer;tex
 .ev i{width:8px;height:8px;border-radius:50%;flex:0 0 8px;transform:translateY(-1px);background:var(--all)}
 .ev i.Zuri{background:var(--zuri)}.ev i.Jayden{background:var(--jayden)}.ev i.Zayda{background:var(--zayda)}
 .ev b{font-weight:500;color:var(--ink)}
+.ev.all{background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:10px;padding:5px 9px;margin:2px 0}
+.ev.all b{font-weight:700}
+.ev em.allday{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink)}
+.chk input{width:18px;height:18px;padding:0}
 .dayrow{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:9px;box-shadow:var(--shadow)}
 .dayrow.today{border-color:var(--k);border-width:2px}
 .dayrow .h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -244,6 +249,11 @@ function localISO(){ var n = new Date(); return n.getFullYear() + '-' + pad(n.ge
 function money(n){ n = Math.round((+n || 0) * 100) / 100; return (n < 0 ? '-$' : '$') + (Math.abs(n) % 1 ? Math.abs(n).toFixed(2) : Math.abs(n)); }
 function longDate(ms){ var d = new Date(ms); return DOWN[(d.getUTCDay() + 6) % 7] + ', ' + MON[d.getUTCMonth()].slice(0, 3) + ' ' + d.getUTCDate(); }
 function shortDate(ms){ var d = new Date(ms); return MON[d.getUTCMonth()].slice(0, 3) + ' ' + d.getUTCDate(); }
+var LABELS = [['Birthday','#7ED321'],['Appointment','#F5A623'],['School','#4A90E2'],['Holiday','#E8453C'],['Trip','#14B8A6'],['Sports','#FF7A1A'],['Family','#B05CE0']];
+function labelColor(n){ for (var i = 0; i < LABELS.length; i++) if (LABELS[i][0] === n) return LABELS[i][1]; return ''; }
+function evColor(e){ return labelColor(e.label) || (KIDS.indexOf(e.who) >= 0 ? 'var(--' + e.who.toLowerCase() + ')' : 'var(--all)'); }
+function isAll(e){ return e.allDay === 'Y' || e.allDay === true || e.allDay === 'TRUE'; }
+function evWhen(e){ return isAll(e) ? '<em class="allday">All day</em>' : (e.time ? ' · ' + esc(e.time) : ''); }
 function kcolor(k){ return k === 'Zuri' || k === 'Jayden' || k === 'Zayda' ? k : ''; }
 
 /* ---------- schedule engine (same rules as the printed charts) ---------- */
@@ -321,7 +331,7 @@ function weekCount(kid, mon){
 function eventsOn(ms, kid){
   var d = iso(ms);
   return S.events.filter(function(e){ return e.date <= d && d <= (e.endDate || e.date) && (!kid || e.who === 'All' || e.who === kid); })
-    .sort(function(a, b){ return (a.time || '').localeCompare(b.time || ''); });
+    .sort(function(a, b){ return (isAll(b) ? 1 : 0) - (isAll(a) ? 1 : 0) || (a.time || '').localeCompare(b.time || ''); });
 }
 
 /* ---------- server calls ---------- */
@@ -406,7 +416,7 @@ function pickView(){
 function eventsBlock(ms, kid){
   var ev = eventsOn(ms, kid);
   if (!ev.length) return '';
-  return ev.map(function(e){ return '<div class="ev"><i class="' + kcolor(e.who) + '"></i><span><b>' + esc(e.title) + '</b>' + (e.time ? ' · ' + esc(e.time) : '') + (e.who !== 'All' && !kid ? ' · ' + esc(e.who) : '') + '</span></div>'; }).join('');
+  return ev.map(function(e){ return '<div class="ev' + (isAll(e) ? ' all' : '') + '"><i style="background:' + evColor(e) + '"></i><span><b>' + esc(e.title) + '</b>' + evWhen(e) + (e.label ? ' · ' + esc(e.label) : '') + (e.who !== 'All' && !kid ? ' · ' + esc(e.who) : '') + '</span></div>'; }).join('');
 }
 function rowHTML(kid, scope, ms, it){
   var d = isDone(kid, scope, ms, it.id);
@@ -480,13 +490,13 @@ function monthView(){
     cls += t.st === 'home' ? ' home' : t.st === 'in' ? ' in' : t.st === 'out' ? ' leave' : '';
     if (iso(ms) === S.today) cls += ' today';
     if (iso(ms) === S.mday) cls += ' sel';
-    var ev = eventsOn(ms), dots = ev.slice(0, 4).map(function(e){ return '<i class="' + kcolor(e.who) + '"></i>'; }).join('');
+    var ev = eventsOn(ms), dots = ev.slice(0, 4).map(function(e){ return '<i style="background:' + evColor(e) + '"></i>'; }).join('');
     html += '<button class="' + cls + '" data-act="mday" data-d="' + iso(ms) + '"><span class="n">' + d.getUTCDate() + '</span>' + (d.getUTCDay() === 1 ? '<span class="wk">' + t.type + '</span>' : '') + '<span class="dots">' + dots + '</span></button>';
   }
   html += '</div><div class="legend"><span><u class="a"></u>Jayden is here</span><span><u class="b"></u>Arrives 5pm</span><span><u class="c"></u>Leaves 5pm</span><span>A / B = chore week</span></div>';
   var sel = parse(S.mday), st = info(sel);
   html += '<div class="card"><h3 style="font-size:20px;margin-bottom:6px">' + longDate(sel) + '</h3><div class="pills" style="margin:8px 0"><span class="pill">Week ' + st.type + '</span><span class="pill j">Jayden: ' + STATUS_TXT[st.st] + '</span></div>' +
-    (eventsOn(sel).length ? eventsOn(sel).map(function(e){ return '<div class="ev" style="font-size:15px"><i class="' + kcolor(e.who) + '"></i><span><b>' + esc(e.title) + '</b>' + (e.time ? ' · ' + esc(e.time) : '') + ' · ' + esc(e.who === 'All' ? 'Everyone' : e.who) + '</span></div>'; }).join('') : '<div class="muted">Nothing on the calendar.</div>');
+    (eventsOn(sel).length ? eventsOn(sel).map(function(e){ return '<div class="ev' + (isAll(e) ? ' all' : '') + '" style="font-size:15px"><i style="background:' + evColor(e) + '"></i><span><b>' + esc(e.title) + '</b>' + evWhen(e) + (e.label ? ' · ' + esc(e.label) : '') + ' · ' + esc(e.who === 'All' ? 'Everyone' : e.who) + '</span></div>'; }).join('') : '<div class="muted">Nothing on the calendar.</div>');
   if (S.kid) html += '<p style="margin:12px 0 0"><button class="btn ghost sm" data-act="open" data-d="' + S.mday + '">See ' + esc(S.kid) + '\'s jobs for this day</button></p>';
   return html + '</div>';
 }
@@ -617,12 +627,12 @@ function adminExtras(){
   return h;
 }
 function adminEvents(){
-  var d = A.d, h = '<div class="card"><div class="sec" style="color:var(--all)">Add an event</div><div class="f"><input class="grow" id="et" placeholder="What is it?" autocomplete="off"></div><div class="f"><input id="ed" type="date" aria-label="Date"><input id="ee" type="date" aria-label="End date (optional)" title="End date (optional)"><input id="etm" placeholder="Time, like 6:00 PM" autocomplete="off"><select id="ew"><option>All</option><option>Zuri</option><option>Jayden</option><option>Zayda</option></select></div><div class="muted" style="font-size:13px;margin:-4px 0 10px">End date is only for trips or multi-day stuff.</div><button class="btn" data-a="eadd">Add event</button></div>';
+  var d = A.d, h = '<div class="card"><div class="sec" style="color:var(--all)">Add an event</div><div class="f"><input class="grow" id="et" placeholder="What is it?" autocomplete="off"></div><div class="f"><input id="ed" type="date" aria-label="Date"><input id="ee" type="date" aria-label="End date (optional)" title="End date (optional)"><input id="etm" placeholder="Time, like 6:00 PM" autocomplete="off"><label class="chk"><input type="checkbox" id="eall"> All day</label><select id="el"><option value="">No label</option>' + LABELS.map(function(l){ return '<option>' + l[0] + '</option>'; }).join('') + '</select><select id="ew"><option>All</option><option>Zuri</option><option>Jayden</option><option>Zayda</option></select></div><div class="muted" style="font-size:13px;margin:-4px 0 10px">End date is only for trips or multi-day stuff.</div><button class="btn" data-a="eadd">Add event</button></div>';
   var up = d.events.slice().sort(function(a, b){ return a.date < b.date ? -1 : 1; });
   var cut = iso(parse(S.today || localISO()) - 7 * DAYMS);
   var list = up.filter(function(e){ return (e.endDate || e.date) >= cut; });
   h += '<div class="card"><div class="sec" style="color:var(--muted)">Coming up</div>' + (list.length ? list.map(function(e){
-    return '<div class="lrow" style="--c:var(--' + (KIDS.indexOf(e.who) >= 0 ? e.who.toLowerCase() : 'all') + ')"><i class="d"></i><div class="g"><b>' + esc(e.title) + '</b><small>' + shortDate(parse(e.date)) + (e.endDate ? ' to ' + shortDate(parse(e.endDate)) : '') + (e.time ? ' · ' + esc(e.time) : '') + ' · ' + esc(e.who === 'All' ? 'Everyone' : e.who) + '</small></div><button class="btn ghost sm" data-a="edel" data-id="' + esc(e.id) + '">Delete</button></div>'; }).join('') : '<div class="muted">No events yet.</div>') + '</div>';
+    return '<div class="lrow" style="--c:' + evColor(e) + '"><i class="d"></i><div class="g"><b>' + esc(e.title) + '</b><small>' + shortDate(parse(e.date)) + (e.endDate ? ' to ' + shortDate(parse(e.endDate)) : '') + (isAll(e) ? ' · All day' : e.time ? ' · ' + esc(e.time) : '') + (e.label ? ' · ' + esc(e.label) : '') + ' · ' + esc(e.who === 'All' ? 'Everyone' : e.who) + '</small></div><button class="btn ghost sm" data-a="edel" data-id="' + esc(e.id) + '">Delete</button></div>'; }).join('') : '<div class="muted">No events yet.</div>') + '</div>';
   return h;
 }
 function adminSettings(){
@@ -662,7 +672,7 @@ adminEl.addEventListener('click', function(e){
   else if (a === 'xno') adminAct('setExtraStatus', { id: id, status: 'posted' }, 'Sent back.');
   else if (a === 'xok') adminAct('approveExtra', { id: id }, 'Approved.');
   else if (a === 'xdel') arm(b, function(){ adminAct('deleteExtra', { id: id }); });
-  else if (a === 'eadd') adminAct('saveEvent', { title: val('et'), date: val('ed'), endDate: val('ee'), time: val('etm'), who: val('ew') }, 'Event added.');
+  else if (a === 'eadd') adminAct('saveEvent', { title: val('et'), date: val('ed'), endDate: val('ee'), time: val('etm'), allDay: document.getElementById('eall').checked, label: val('el'), who: val('ew') }, 'Event added.');
   else if (a === 'edel') arm(b, function(){ adminAct('deleteEvent', { id: id }); });
   else if (a === 'wkok') adminAct('approveWeek', { kid: k, weekStart: iso(A.weekMon), amount: val('wa-' + k) }, 'Week approved.');
   else if (a === 'undo') arm(b, function(){ adminAct('undoLedger', { id: id }); });
