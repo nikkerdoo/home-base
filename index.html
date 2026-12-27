@@ -38,6 +38,52 @@ body{background:var(--bg);color:var(--ink);font:16px/1.4 var(--body);color-schem
 button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.1;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hhero .pills{display:flex;gap:8px;flex-wrap:wrap}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:color-mix(in srgb,var(--c) 14%,var(--card));border-radius:16px;padding:10px 10px 12px;display:flex;flex-direction:column;gap:2px}
+.kpi b{font:700 13px var(--body);color:var(--ct,var(--c))}
+.kpi>span{font:800 22px var(--disp);letter-spacing:-.02em}
+.kpi .away{font:700 14px var(--body);color:var(--muted);padding:4px 0}
+.kpi small{color:var(--muted);font-size:12px}
+.kpi .bar{height:6px;border-radius:6px;background:color-mix(in srgb,var(--c) 22%,transparent);overflow:hidden;margin-top:4px}
+.kpi .bar i{display:block;height:100%;background:var(--c);border-radius:6px}
+.fl{display:flex;align-items:center;gap:4px}
+.fl svg{width:20px;height:20px;fill:var(--c)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.note .g{flex:1;display:flex;flex-direction:column;gap:2px}
+.note small,.shop small{color:var(--muted);font-size:12px}
+.x{border:0;background:none;font-size:22px;line-height:1;color:var(--muted);padding:0 4px}
+.hf{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hf input,.hf select,.meal{font:500 15px var(--body);padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.hf input{flex:1 1 140px}
+.hf input:focus,.meal:focus{outline:none;border-color:var(--all)}
+.cds{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cd{background:color-mix(in srgb,var(--c) 16%,var(--card));border-radius:16px;padding:12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+.cd b{font:800 32px var(--disp);letter-spacing:-.03em;color:var(--ink)}
+.cd span{font-weight:700;font-size:13px;color:var(--muted)}
+.cd em{font-style:normal;flex-basis:100%;font-weight:600;font-size:14px}
+.ws{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wd{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.wd small{font:700 11px var(--body);color:var(--muted)}
+.wd b{font:800 16px var(--disp)}
+.wd i{font-style:normal;height:10px;line-height:10px;color:var(--all)}
+.wd.st-home{background:color-mix(in srgb,var(--jayden) 22%,var(--card))}
+.wd.st-in{background:linear-gradient(90deg,var(--card) 60%,color-mix(in srgb,var(--jayden) 22%,var(--card)) 60%)}
+.wd.st-out{background:linear-gradient(90deg,color-mix(in srgb,var(--jayden) 22%,var(--card)) 60%,var(--card) 60%)}
+.wd.tod{box-shadow:inset 0 0 0 2px var(--ink)}
+.meal-row{display:flex;align-items:center;gap:10px;padding:4px 0}
+.meal-row span{flex:0 0 82px;font:700 13px var(--body);color:var(--muted)}
+.meal{flex:1}
+.shop{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.shop span{flex:1}
+.shop.done span{text-decoration:line-through;color:var(--muted)}
+.bx{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:var(--bg);padding:0;display:flex;align-items:center;justify-content:center}
+.shop.done .bx{background:var(--all);border-color:var(--all)}
+.bx svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.kudo{padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--all) 10%,var(--card));margin-bottom:8px;display:flex;flex-direction:column;gap:2px}
+.kudo b{font:800 15px var(--disp)}
+.kudo small{color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
@@ -127,7 +173,8 @@ button.brand{background:none;border:0;padding:0;color:inherit;cursor:pointer;tex
 .cell.home{background:color-mix(in srgb,var(--jayden) 22%,var(--card))}
 .cell.in{background:linear-gradient(90deg,var(--card) 68%,color-mix(in srgb,var(--jayden) 22%,var(--card)) 68%)}
 .cell.leave{background:linear-gradient(90deg,color-mix(in srgb,var(--jayden) 22%,var(--card)) 68%,var(--card) 68%)}
-.cell.today .n{background:var(--ink);color:var(--bg);border-radius:8px;padding:0 6px;align-self:flex-start}
+.cell.today .n{box-shadow:inset 0 0 0 2px var(--ink);border-radius:9px;padding:1px 6px;align-self:flex-start}
+.tdrow{display:flex;justify-content:flex-end;margin:-4px 0 8px}
 .cell.sel{outline:2.5px solid var(--all);outline-offset:-1px}
 .cell .wk{position:absolute;top:4px;right:5px;font:800 9px var(--body);color:var(--muted);letter-spacing:.06em}
 .dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:auto}
@@ -238,7 +285,7 @@ var KIDS = ['Zuri', 'Jayden', 'Zayda'];
 var DOWN = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 var MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var DAYMS = 864e5;
-var S = { kid: null, tab: 'today', date: null, month: null, mday: null, cfg: { appName: 'Home Base', weekAStart: '2027-01-04', rates: { Zuri: 30, Jayden: 20, Zayda: 10 } },
+var S = { kid: null, tab: 'home', home: { notes: [], meals: [], shop: [], kudos: [] }, date: null, month: null, mday: null, cfg: { appName: 'Home Base', weekAStart: '2027-01-04', rates: { Zuri: 30, Jayden: 20, Zayda: 10 } },
           events: [], extras: [], earn: null, checks: {}, win: null, today: null, ready: false, err: '' };
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
@@ -357,7 +404,7 @@ function store(k, v){ try { if (v === undefined) return localStorage.getItem(k);
 
 function winFor(centerMs){ return { from: iso(centerMs - 50 * DAYMS), to: iso(centerMs + 50 * DAYMS) }; }
 function applyLoad(r, w){
-  S.cfg = r.config; S.events = r.events; S.extras = r.extras; S.today = r.today; S.earn = r.earnings || null;
+  S.cfg = r.config; S.home = r.home || S.home; S.events = r.events; S.extras = r.extras; S.today = r.today; S.earn = r.earnings || null;
   if (w){ S.win = w; S.checks = {}; }
   r.checks.forEach(function(k){ S.checks[k] = 1; });
 }
@@ -379,18 +426,20 @@ async function ensureWin(ms){
   var w = winFor(ms);
   try { var r = await call('load', w); applyLoad(r, w); paint(); } catch(e){ toast(e.message); }
 }
-async function refresh(){
+async function refresh(force){
   if (!S.ready || document.hidden) return;
+  var ae = document.activeElement; if (force !== true && ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && document.getElementById('view').contains(ae)) return;
   try { var w = winFor(parse(S.date)); var r = await call('load', w); applyLoad(r, w); if (!document.getElementById('admin').classList.contains('on')) paint(); } catch(e){}
 }
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
-setInterval(refresh, 90000);
+setInterval(function(){ refresh(); }, 90000);
 
 /* ===================== views ===================== */
 var CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 var ICON = {
   today: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>',
   week: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  home: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>',
   month: '<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01"/></svg>'
 };
 
@@ -398,14 +447,14 @@ function paint(){
   document.body.className = S.kid ? 'k-' + S.kid : '';
   var kids = document.getElementById('kids');
   kids.innerHTML = KIDS.map(function(k){ return '<button class="kid' + (S.kid === k ? ' on' : '') + '" data-act="kid" data-k="' + k + '"><i></i>' + k + '</button>'; }).join('');
-  kids.style.display = S.kid || S.tab === 'month' ? 'flex' : 'none';
-  document.getElementById('tabs').innerHTML = ['today','week','month'].map(function(t){
-    return '<button class="tab' + (S.tab === t ? ' on' : '') + '" data-act="tab" data-t="' + t + '">' + ICON[t] + (t === 'today' ? 'Today' : t === 'week' ? 'Week' : 'Month') + '</button>';
+  kids.style.display = S.kid || S.tab === 'month' || S.tab === 'home' ? 'flex' : 'none';
+  document.getElementById('tabs').innerHTML = ['home','today','week','month'].map(function(t){
+    return '<button class="tab' + (S.tab === t ? ' on' : '') + '" data-act="tab" data-t="' + t + '">' + ICON[t] + (t === 'home' ? 'Home' : t === 'today' ? 'Today' : t === 'week' ? 'Week' : 'Month') + '</button>';
   }).join('');
   var v = document.getElementById('view');
   if (!S.ready){ v.innerHTML = S.err ? '<div class="card away"><h3>Hang on</h3><p>' + esc(S.err) + '</p><p style="margin-top:12px"><button class="btn k" data-act="retry">Try again</button></p></div>' : '<div class="skel"></div><div class="skel" style="height:240px"></div>'; return; }
-  if (!S.kid && S.tab !== 'month'){ v.innerHTML = pickView(); return; }
-  v.innerHTML = S.tab === 'today' ? todayView() : S.tab === 'week' ? weekView() : monthView();
+  if (!S.kid && S.tab !== 'month' && S.tab !== 'home'){ v.innerHTML = pickView(); return; }
+  v.innerHTML = S.tab === 'home' ? homeView() : S.tab === 'today' ? todayView() : S.tab === 'week' ? weekView() : monthView();
 }
 
 function pickView(){
@@ -482,7 +531,7 @@ function monthView(){
   var first = Date.UTC(y, m, 1), startDow = new Date(first).getUTCDay();
   var gridStart = first - startDow * DAYMS, last = Date.UTC(y, m + 1, 0), endPad = 6 - new Date(last).getUTCDay();
   var total = (last - gridStart) / DAYMS + 1 + endPad;
-  var html = '<div class="nav"><button data-act="mo" data-n="-1" aria-label="Previous month">‹</button><div class="t">' + MON[m] + ' ' + y + '</div><button data-act="mo" data-n="1" aria-label="Next month">›</button></div>';
+  var html = '<div class="nav"><button data-act="mo" data-n="-1" aria-label="Previous month">‹</button><div class="t">' + MON[m] + ' ' + y + '</div><button data-act="mo" data-n="1" aria-label="Next month">›</button></div><div class="tdrow"><button class="btn ghost sm" data-act="mtoday">Today</button></div>';
   html += '<div class="mhead">' + ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(function(d){ return '<div>' + d + '</div>'; }).join('') + '</div><div class="grid">';
   for (var i = 0; i < total; i++){
     var ms = gridStart + i * DAYMS, d = new Date(ms), t = info(ms), inM = d.getUTCMonth() === m, cls = 'cell';
@@ -501,19 +550,98 @@ function monthView(){
   return html + '</div>';
 }
 
+
+/* ===================== home ===================== */
+var FLAME = '<svg viewBox="0 0 24 24"><path d="M12 2.5c.8 3.6 5.2 5.6 5.2 10.4a5.2 5.2 0 0 1-10.4 0c0-2.2 1-3.5 2.2-4.6.3 1.4 1 2.2 2 2.4-.5-3.2-.4-5.6 1-8.2z"/></svg>';
+function author(){ return S.kid || (document.getElementById('hauth') ? document.getElementById('hauth').value : 'Mom'); }
+function whoSel(){ return S.kid ? '' : '<select id="hauth" aria-label="Who is this"><option>Mom</option><option>Dad</option></select>'; }
+function streak(kid){
+  var n = 0, base = parse(S.today || localISO());
+  for (var i = 0; i < 49; i++){
+    var ms = base - i * DAYMS, c = dayCount(kid, ms);
+    if (!c.tot) continue;
+    if (c.done === c.tot) n++; else if (i === 0) continue; else break;
+  }
+  return n;
+}
+function daysUntil(d){ return Math.round((parse(d) - parse(S.today || localISO())) / DAYMS); }
+function greet(){ var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
+function homeView(){
+  var H = S.home, td = parse(S.today || localISO()), t = info(td), o = '';
+  var stTxt = t.st === 'home' ? 'Jayden is home' : t.st === 'in' ? 'Jayden arrives at 5pm' : t.st === 'out' ? 'Jayden leaves at 5pm' : 'Jayden is at Dad\'s';
+  // 1. today at a glance
+  o += '<div class="card hhero"><div class="hello" style="font-size:28px;margin:0">' + greet() + '</div><div class="muted">' + longDate(td) + '</div><div class="pills" style="margin:10px 0"><span class="pill">Week ' + t.type + '</span><span class="pill j">' + stTxt + '</span></div><div class="kp">' +
+    KIDS.map(function(k){ var c = dayCount(k, td); return '<div class="kpi" style="--c:var(--' + k.toLowerCase() + ');--ct:var(--' + k.toLowerCase() + '-t)"><b>' + k + '</b>' + (c.tot ? '<span>' + c.done + '/' + c.tot + '</span><div class="bar"><i style="width:' + Math.round(c.done / c.tot * 100) + '%"></i></div>' : '<span class="away">Away</span>') + '</div>'; }).join('') + '</div>' +
+    (eventsOn(td).length ? '<div class="sec" style="margin-top:14px">Today</div>' + eventsBlock(td) : '') + '</div>';
+  // family board
+  var dayOpts = [['1','1 day'],['3','3 days'],['7','1 week'],['14','2 weeks'],['0','Stays up']];
+  o += '<div class="card"><div class="sec">Family board</div>' + (H.notes.length ? H.notes.slice().reverse().map(function(n){
+    return '<div class="note"><div class="g"><span>' + esc(n.text) + '</span><small>' + esc(n.author) + (n.expires ? ' · until ' + shortDate(parse(n.expires)) : '') + '</small></div><button class="x" data-act="hdelnote" data-id="' + esc(n.id) + '" aria-label="Remove note">×</button></div>'; }).join('') : '<div class="muted">Nothing posted. Leave a note for the family.</div>') +
+    '<div class="hf"><input id="nt" placeholder="Write a note" maxlength="280" autocomplete="off">' + whoSel() + '<select id="nd">' + dayOpts.map(function(d){ return '<option value="' + d[0] + '"' + (d[0] === '7' ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</select><button class="btn k sm" data-act="hnote">Post</button></div></div>';
+  // 3. countdowns
+  var cds = S.events.filter(function(e){ return e.countdown === 'Y' && (e.endDate || e.date) >= (S.today || localISO()); }).sort(function(a, b){ return a.date < b.date ? -1 : 1; }).slice(0, 4);
+  if (cds.length) o += '<div class="card"><div class="sec">Countdowns</div><div class="cds">' + cds.map(function(e){ var n = Math.max(daysUntil(e.date), 0); return '<div class="cd" style="--c:' + evColor(e) + '"><b>' + (n === 0 ? 'Today' : n) + '</b><span>' + (n === 0 ? '' : n === 1 ? 'day' : 'days') + '</span><em>' + esc(e.title) + '</em></div>'; }).join('') + '</div></div>';
+  // 2. this week
+  var up = [];
+  for (var u = 1; u <= 7; u++){ var ums = td + u * DAYMS; eventsOn(ums).forEach(function(e){ up.push([ums, e]); }); }
+  o += '<div class="card"><div class="sec">This week</div><div class="ws">' + [0,1,2,3,4,5,6].map(function(i){
+    var ms = t.mon + i * DAYMS, x = info(ms), n = eventsOn(ms).length;
+    return '<button class="wd st-' + x.st + (ms === td ? ' tod' : '') + '" data-act="open" data-d="' + iso(ms) + '"><small>' + DOWN[i].slice(0, 1) + '</small><b>' + new Date(ms).getUTCDate() + '</b><i>' + (n ? '•' : '') + '</i></button>'; }).join('') + '</div><div class="legend" style="margin:8px 0 0"><span><u class="a"></u>Jayden is here</span></div>' +
+    (up.length ? '<div style="margin-top:10px">' + up.slice(0, 6).map(function(p){ var e = p[1]; return '<div class="ev"><i style="background:' + evColor(e) + '"></i><span><b>' + esc(e.title) + '</b> · ' + DOWN[(new Date(p[0]).getUTCDay() + 6) % 7].slice(0, 3) + ' ' + shortDate(p[0]).split(' ')[1] + evWhen(e) + '</span></div>'; }).join('') + '</div>' : '<div class="muted" style="margin-top:8px">Nothing else on the calendar this week.</div>') + '</div>';
+  // streaks
+  o += '<div class="card"><div class="sec">Streaks</div><div class="kp">' + KIDS.map(function(k){ var n = streak(k); return '<div class="kpi" style="--c:var(--' + k.toLowerCase() + ');--ct:var(--' + k.toLowerCase() + '-t)"><b>' + k + '</b><span class="fl">' + FLAME + n + '</span><small>' + (n === 1 ? 'day' : 'days') + ' in a row</small></div>'; }).join('') + '</div><div class="muted" style="font-size:13px;margin-top:8px">A day counts when the whole daily list is checked. Days Jayden is at Dad\'s do not break her streak.</div></div>';
+  // dinner
+  o += '<div class="card"><div class="sec">Dinner plan</div>' + [0,1,2,3,4,5,6].map(function(i){
+    var ms = td + i * DAYMS, d = iso(ms), m = H.meals.filter(function(x){ return x.id === d; })[0];
+    return '<div class="meal-row"><span>' + (i === 0 ? 'Tonight' : i === 1 ? 'Tomorrow' : DOWN[(new Date(ms).getUTCDay() + 6) % 7]) + '</span><input class="meal" data-d="' + d + '" value="' + esc(m ? m.meal : '') + '" placeholder="Add dinner" maxlength="80" autocomplete="off"></div>'; }).join('') + '</div>';
+  // shopping
+  var items = H.shop.slice().sort(function(a, b){ return (a.done === 'Y') - (b.done === 'Y'); }), anyDone = items.some(function(s){ return s.done === 'Y'; });
+  o += '<div class="card"><div class="sec">Shopping list</div>' + (items.length ? items.map(function(s){
+    return '<div class="shop' + (s.done === 'Y' ? ' done' : '') + '"><button class="bx" data-act="hshop" data-id="' + esc(s.id) + '" aria-label="Check off">' + (s.done === 'Y' ? CHECK : '') + '</button><span>' + esc(s.text) + '</span><small>' + esc(s.by) + '</small></div>'; }).join('') : '<div class="muted">List is empty.</div>') +
+    '<div class="hf"><input id="ni" placeholder="Add an item" maxlength="80" autocomplete="off">' + whoSel() + '<button class="btn k sm" data-act="hadd">Add</button>' + (anyDone ? '<button class="btn ghost sm" data-act="hclear">Clear checked</button>' : '') + '</div></div>';
+  // kudos
+  var tos = KIDS.concat(['Mom', 'Dad']).filter(function(n){ return n !== S.kid; });
+  o += '<div class="card"><div class="sec">Kudos</div>' + (H.kudos.length ? H.kudos.slice(0, 6).map(function(k){
+    return '<div class="kudo"><b>' + esc(k.to) + '</b><span>' + esc(k.text) + '</span><small>from ' + esc(k.from) + ' · ' + shortDate(parse(k.created)) + '</small></div>'; }).join('') : '<div class="muted">Be the first to give someone a shout out.</div>') +
+    '<div class="hf"><select id="kto">' + tos.map(function(n){ return '<option>' + n + '</option>'; }).join('') + '</select><input id="kt" placeholder="Say something nice" maxlength="140" autocomplete="off">' + whoSel() + '<button class="btn k sm" data-act="hkudo">Send</button></div></div>';
+  return o;
+}
+function hv(id){ var x = document.getElementById(id); return x ? x.value : ''; }
+function homeAct(action, payload, msg){
+  return call(action, payload).then(function(){ if (msg) toast(msg); return refresh(true); }).catch(function(err){ toast(err.message); });
+}
+document.addEventListener('keydown', function(e){
+  if (e.key !== 'Enter') return;
+  var m = { nt: 'hnote', ni: 'hadd', kt: 'hkudo' }[e.target.id]; if (!m) return;
+  var b = document.querySelector('[data-act=' + m + ']'); if (b) b.click();
+});
+document.addEventListener('change', function(e){
+  if (!e.target.classList || !e.target.classList.contains('meal')) return;
+  var d = e.target.getAttribute('data-d'), v = e.target.value.trim(), H = S.home;
+  H.meals = H.meals.filter(function(x){ return x.id !== d; }); if (v) H.meals.push({ id: d, meal: v });
+  call('setMeal', { date: d, meal: v }).catch(function(err){ toast(err.message); });
+});
+
 /* ===================== events (delegated) ===================== */
 document.addEventListener('click', function(e){
   var el = e.target.closest('[data-act]'); if (!el) return;
   var a = el.getAttribute('data-act');
   if (a === 'kid'){ S.kid = el.getAttribute('data-k'); store('hb-kid', S.kid); paint(); }
   else if (a === 'tab'){ S.tab = el.getAttribute('data-t'); paint(); window.scrollTo(0, 0); }
-  else if (a === 'home'){ S.tab = 'today'; S.date = S.today || localISO(); S.month = S.date.slice(0, 7); S.mday = S.date; paint(); window.scrollTo(0, 0); }
+  else if (a === 'home'){ S.tab = 'home'; S.date = S.today || localISO(); S.month = S.date.slice(0, 7); S.mday = S.date; paint(); window.scrollTo(0, 0); }
   else if (a === 'retry'){ S.err = ''; paint(); boot(); }
   else if (a === 'day'){ S.date = iso(parse(S.date) + (+el.getAttribute('data-n')) * DAYMS); ensureWin(parse(S.date)); paint(); }
   else if (a === 'wk'){ S.date = iso(parse(S.date) + (+el.getAttribute('data-n')) * 7 * DAYMS); ensureWin(parse(S.date)); paint(); }
   else if (a === 'open'){ S.date = el.getAttribute('data-d'); S.tab = 'today'; paint(); window.scrollTo(0, 0); }
   else if (a === 'mo'){ var p = S.month.split('-'); var n = new Date(Date.UTC(+p[0], +p[1] - 1 + (+el.getAttribute('data-n')), 1)); S.month = n.getUTCFullYear() + '-' + pad(n.getUTCMonth() + 1); S.mday = S.month + '-01'; if (S.month === S.today.slice(0, 7)) S.mday = S.today; ensureWin(parse(S.mday)); paint(); }
+  else if (a === 'mtoday'){ S.month = (S.today || localISO()).slice(0, 7); S.mday = S.today || localISO(); ensureWin(parse(S.mday)); paint(); }
   else if (a === 'mday'){ S.mday = el.getAttribute('data-d'); paint(); }
+  else if (a === 'hnote'){ var tx = hv('nt'); if (tx.trim()) homeAct('addNote', { text: tx, days: hv('nd'), author: author() }, 'Posted.'); }
+  else if (a === 'hdelnote'){ S.home.notes = S.home.notes.filter(function(n){ return n.id !== el.getAttribute('data-id'); }); paint(); homeAct('deleteNote', { id: el.getAttribute('data-id') }); }
+  else if (a === 'hadd'){ var it = hv('ni'); if (it.trim()) homeAct('shopAdd', { text: it, by: author() }); }
+  else if (a === 'hshop'){ var sid = el.getAttribute('data-id'), row = S.home.shop.filter(function(s){ return s.id === sid; })[0]; if (row){ row.done = row.done === 'Y' ? '' : 'Y'; paint(); call('shopToggle', { id: sid, done: row.done === 'Y' }).catch(function(err){ toast(err.message); }); } }
+  else if (a === 'hclear'){ S.home.shop = S.home.shop.filter(function(s){ return s.done !== 'Y'; }); paint(); homeAct('shopClear', {}); }
+  else if (a === 'hkudo'){ var kx = hv('kt'); if (kx.trim()) homeAct('kudosAdd', { to: hv('kto'), text: kx, from: author() }, 'Sent.'); }
   else if (a === 'chk'){ toggle(el); }
   else if (a === 'xdone'){ extraDone(el.getAttribute('data-id'), true); }
   else if (a === 'xundo'){ extraDone(el.getAttribute('data-id'), false); }
@@ -627,7 +755,7 @@ function adminExtras(){
   return h;
 }
 function adminEvents(){
-  var d = A.d, h = '<div class="card"><div class="sec" style="color:var(--all)">Add an event</div><div class="f"><input class="grow" id="et" placeholder="What is it?" autocomplete="off"></div><div class="f"><input id="ed" type="date" aria-label="Date"><input id="ee" type="date" aria-label="End date (optional)" title="End date (optional)"><input id="etm" placeholder="Time, like 6:00 PM" autocomplete="off"><label class="chk"><input type="checkbox" id="eall"> All day</label><select id="el"><option value="">No label</option>' + LABELS.map(function(l){ return '<option>' + l[0] + '</option>'; }).join('') + '</select><select id="ew"><option>All</option><option>Zuri</option><option>Jayden</option><option>Zayda</option></select></div><div class="muted" style="font-size:13px;margin:-4px 0 10px">End date is only for trips or multi-day stuff.</div><button class="btn" data-a="eadd">Add event</button></div>';
+  var d = A.d, h = '<div class="card"><div class="sec" style="color:var(--all)">Add an event</div><div class="f"><input class="grow" id="et" placeholder="What is it?" autocomplete="off"></div><div class="f"><input id="ed" type="date" aria-label="Date"><input id="ee" type="date" aria-label="End date (optional)" title="End date (optional)"><input id="etm" placeholder="Time, like 6:00 PM" autocomplete="off"><label class="chk"><input type="checkbox" id="eall"> All day</label><label class="chk"><input type="checkbox" id="ecd"> Countdown</label><select id="el"><option value="">No label</option>' + LABELS.map(function(l){ return '<option>' + l[0] + '</option>'; }).join('') + '</select><select id="ew"><option>All</option><option>Zuri</option><option>Jayden</option><option>Zayda</option></select></div><div class="muted" style="font-size:13px;margin:-4px 0 10px">End date is only for trips or multi-day stuff.</div><button class="btn" data-a="eadd">Add event</button></div>';
   var up = d.events.slice().sort(function(a, b){ return a.date < b.date ? -1 : 1; });
   var cut = iso(parse(S.today || localISO()) - 7 * DAYMS);
   var list = up.filter(function(e){ return (e.endDate || e.date) >= cut; });
@@ -672,7 +800,7 @@ adminEl.addEventListener('click', function(e){
   else if (a === 'xno') adminAct('setExtraStatus', { id: id, status: 'posted' }, 'Sent back.');
   else if (a === 'xok') adminAct('approveExtra', { id: id }, 'Approved.');
   else if (a === 'xdel') arm(b, function(){ adminAct('deleteExtra', { id: id }); });
-  else if (a === 'eadd') adminAct('saveEvent', { title: val('et'), date: val('ed'), endDate: val('ee'), time: val('etm'), allDay: document.getElementById('eall').checked, label: val('el'), who: val('ew') }, 'Event added.');
+  else if (a === 'eadd') adminAct('saveEvent', { title: val('et'), date: val('ed'), endDate: val('ee'), time: val('etm'), allDay: document.getElementById('eall').checked, countdown: document.getElementById('ecd').checked, label: val('el'), who: val('ew') }, 'Event added.');
   else if (a === 'edel') arm(b, function(){ adminAct('deleteEvent', { id: id }); });
   else if (a === 'wkok') adminAct('approveWeek', { kid: k, weekStart: iso(A.weekMon), amount: val('wa-' + k) }, 'Week approved.');
   else if (a === 'undo') arm(b, function(){ adminAct('undoLedger', { id: id }); });
