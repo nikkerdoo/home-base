@@ -607,7 +607,7 @@ function homeView(){
     return '<div class="shop' + (s.done === 'Y' ? ' done' : '') + '"><button class="bx" data-act="hshop" data-id="' + esc(s.id) + '" aria-label="Check off">' + (s.done === 'Y' ? CHECK : '') + '</button><span>' + esc(s.text) + '</span><small>' + esc(s.by) + '</small></div>'; }).join('') : '<div class="muted">List is empty.</div>') +
     '<div class="hf"><input id="ni" placeholder="Add an item" maxlength="80" autocomplete="off">' + whoSel() + '<button class="btn k sm" data-act="hadd">Add</button>' + (anyDone ? '<button class="btn ghost sm" data-act="hclear">Clear checked</button>' : '') + '</div></div>';
   // kudos
-  var tos = KIDS.concat(['Mom', 'Dad']).filter(function(n){ return n !== S.kid; });
+  var tos = KIDS.concat(['Nikki', 'Corey']).filter(function(n){ return n !== S.kid; });
   o += '<div class="card"><div class="sec">Kudos</div>' + (H.kudos.length ? H.kudos.slice(0, 6).map(function(k){
     return '<div class="kudo"><b>' + esc(k.to) + '</b><span>' + esc(k.text) + '</span><small>from ' + esc(k.from) + ' · ' + shortDate(parse(k.created)) + '</small></div>'; }).join('') : '<div class="muted">Be the first to give someone a shout out.</div>') +
     '<div class="hf"><select id="kto">' + tos.map(function(n){ return '<option>' + n + '</option>'; }).join('') + '</select><input id="kt" placeholder="Say something nice" maxlength="140" autocomplete="off">' + whoSel() + '<button class="btn k sm" data-act="hkudo">Send</button></div></div>';
@@ -791,7 +791,7 @@ function adminHome(){
   h += '<div class="card"><div class="sec" style="color:var(--all)">Shopping list</div>' + (items.length ? items.map(function(s){
     return '<div class="lrow"><button class="bx" data-a="shtog" data-id="' + esc(s.id) + '" aria-label="Check off">' + (s.done === 'Y' ? CHECK : '') + '</button><div class="g"' + (s.done === 'Y' ? ' style="text-decoration:line-through;opacity:.6"' : '') + '><b>' + esc(s.text) + '</b><small>' + esc(s.by) + '</small></div><button class="btn ghost sm" data-a="shdel" data-id="' + esc(s.id) + '">Remove</button></div>'; }).join('') : '<div class="muted">List is empty.</div>') +
     '<div class="f" style="margin-top:10px"><input class="grow" id="si" placeholder="Add an item" maxlength="80" autocomplete="off"></div><button class="btn" data-a="shadd">Add as ' + myName() + '</button>' + (items.some(function(s){ return s.done === 'Y'; }) ? ' <button class="btn ghost" data-a="shclr">Clear checked</button>' : '') + '</div>';
-  var tos = KIDS.concat(['Mom', 'Dad']);
+  var tos = KIDS.concat(['Nikki', 'Corey']);
   h += '<div class="card"><div class="sec" style="color:var(--all)">Kudos</div><div class="f"><select id="kto2">' + tos.map(function(n){ return '<option>' + n + '</option>'; }).join('') + '</select><input class="grow" id="kt2" placeholder="Say something nice" maxlength="140" autocomplete="off"></div><button class="btn" data-a="kdadd">Send as ' + myName() + '</button><div style="margin-top:10px">' + (H.kudos.length ? H.kudos.slice(0, 8).map(function(k){
     return '<div class="lrow"><div class="g"><b>' + esc(k.to) + ': ' + esc(k.text) + '</b><small>from ' + esc(k.from) + ' · ' + shortDate(parse(k.created)) + '</small></div><button class="btn ghost sm" data-a="kddel" data-id="' + esc(k.id) + '">Remove</button></div>'; }).join('') : '<div class="muted">No kudos yet.</div>') + '</div></div>';
   return h;
