@@ -82,6 +82,8 @@ h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.1;text-wrap:balance}
 .shop.done span{text-decoration:line-through;color:var(--muted)}
 .bx{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:var(--bg);padding:0;display:flex;align-items:center;justify-content:center}
 .shop.done .bx{background:var(--all);border-color:var(--all)}
+.lrow .bx:has(svg){background:var(--all);border-color:var(--all)}
+.lrow .bx{flex:0 0 26px;margin-right:2px}
 .bx svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .kudo{padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--all) 10%,var(--card));margin-bottom:8px;display:flex;flex-direction:column;gap:2px}
 .kudo b{font:800 15px var(--disp)}
@@ -555,8 +557,8 @@ function monthView(){
 
 /* ===================== home ===================== */
 var FLAME = '<svg viewBox="0 0 24 24"><path d="M12 2.5c.8 3.6 5.2 5.6 5.2 10.4a5.2 5.2 0 0 1-10.4 0c0-2.2 1-3.5 2.2-4.6.3 1.4 1 2.2 2 2.4-.5-3.2-.4-5.6 1-8.2z"/></svg>';
-function author(){ return S.kid || (document.getElementById('hauth') ? document.getElementById('hauth').value : 'Mom'); }
-function whoSel(){ return S.kid ? '' : '<select id="hauth" aria-label="Who is this"><option>Mom</option><option>Dad</option></select>'; }
+function author(){ return S.kid || (document.getElementById('hauth') ? document.getElementById('hauth').value : 'Nikki'); }
+function whoSel(){ return S.kid ? '' : '<select id="hauth" aria-label="Who is this"><option>Nikki</option><option>Corey</option></select>'; }
 function streak(kid){
   var n = 0, base = parse(S.today || localISO());
   for (var i = 0; i < 49; i++){
@@ -617,6 +619,8 @@ function homeAct(action, payload, msg){
 }
 document.addEventListener('keydown', function(e){
   if (e.key !== 'Enter') return;
+  var am = { an: 'annadd', fn: 'fnadd', si: 'shadd', kt2: 'kdadd' }[e.target.id];
+  if (am){ var ab = document.querySelector('[data-a=' + am + ']'); if (ab) ab.click(); return; }
   var m = { nt: 'hnote', ni: 'hadd', kt: 'hkudo' }[e.target.id]; if (!m) return;
   var b = document.querySelector('[data-act=' + m + ']'); if (b) b.click();
 });
@@ -770,15 +774,26 @@ function adminEvents(){
     return '<div class="lrow" style="--c:' + evColor(e) + '"><i class="d"></i><div class="g"><b>' + esc(e.title) + '</b><small>' + shortDate(parse(e.date)) + (e.endDate ? ' to ' + shortDate(parse(e.endDate)) : '') + (isAll(e) ? ' · All day' : e.time ? ' · ' + esc(e.time) : '') + (e.label ? ' · ' + esc(e.label) : '') + ' · ' + esc(e.who === 'All' ? 'Everyone' : e.who) + '</small></div><button class="btn ghost sm" data-a="edel" data-id="' + esc(e.id) + '">Delete</button></div>'; }).join('') : '<div class="muted">No events yet.</div>') + '</div>';
   return h;
 }
+function myName(){ return A.role === 'partner' ? 'Corey' : 'Nikki'; }
 function adminHome(){
-  var td = parse(S.today || localISO()), ann = S.home.notes.filter(function(n){ return n.kind === 'announce'; });
+  var td = parse(S.today || localISO()), H = S.home;
+  var ann = H.notes.filter(function(n){ return n.kind === 'announce'; }), fam = H.notes.filter(function(n){ return n.kind !== 'announce'; });
   var dayOpts = [['1','1 day'],['3','3 days'],['7','1 week'],['14','2 weeks'],['0','Stays up']];
-  var h = '<div class="card"><div class="sec" style="color:var(--all)">Post an announcement</div><div class="f"><input class="grow" id="an" placeholder="What should everyone know?" maxlength="280" autocomplete="off"></div><div class="f"><select id="ad">' + dayOpts.map(function(d){ return '<option value="' + d[0] + '"' + (d[0] === '7' ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</select></div><button class="btn" data-a="annadd">Post</button></div>';
-  h += '<div class="card"><div class="sec" style="color:var(--muted)">Up now</div>' + (ann.length ? ann.map(function(n){
-    return '<div class="lrow"><div class="g"><b>' + esc(n.text) + '</b><small>' + esc(n.author) + (n.expires ? ' · until ' + shortDate(parse(n.expires)) : ' · stays up') + '</small></div><button class="btn ghost sm" data-a="anndel" data-id="' + esc(n.id) + '">Remove</button></div>'; }).join('') : '<div class="muted">No announcements.</div>') + '</div>';
+  var opts = function(id){ return '<select id="' + id + '">' + dayOpts.map(function(d){ return '<option value="' + d[0] + '"' + (d[0] === '7' ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</select>'; };
+  function nrows(list){ return list.length ? list.slice().reverse().map(function(n){
+    return '<div class="lrow"><div class="g"><b>' + esc(n.text) + '</b><small>' + esc(n.author) + (n.expires ? ' · until ' + shortDate(parse(n.expires)) : ' · stays up') + '</small></div><button class="btn ghost sm" data-a="anndel" data-id="' + esc(n.id) + '">Remove</button></div>'; }).join('') : '<div class="muted">Nothing up.</div>'; }
+  var h = '<div class="card"><div class="sec" style="color:var(--all)">Announcements</div><div class="f"><input class="grow" id="an" placeholder="What should everyone know?" maxlength="280" autocomplete="off">' + opts('ad') + '</div><button class="btn" data-a="annadd">Post as ' + myName() + '</button><div style="margin-top:10px">' + nrows(ann) + '</div></div>';
+  h += '<div class="card"><div class="sec" style="color:var(--all)">Family notes</div><div class="f"><input class="grow" id="fn" placeholder="Write a note" maxlength="280" autocomplete="off">' + opts('fd') + '</div><button class="btn" data-a="fnadd">Post as ' + myName() + '</button><div style="margin-top:10px">' + nrows(fam) + '</div></div>';
   h += '<div class="card"><div class="sec" style="color:var(--all)">Dinner plan</div>' + [0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(function(i){
-    var ms = td + i * DAYMS, d = iso(ms), m = S.home.meals.filter(function(x){ return x.id === d; })[0];
+    var ms = td + i * DAYMS, d = iso(ms), m = H.meals.filter(function(x){ return x.id === d; })[0];
     return '<div class="meal-row"><span>' + DOWN[(new Date(ms).getUTCDay() + 6) % 7].slice(0, 3) + ' ' + shortDate(ms).split(' ')[1] + '</span><input class="meal meal-adm" data-d="' + d + '" value="' + esc(m ? m.meal : '') + '" placeholder="Add dinner" maxlength="80" autocomplete="off"></div>'; }).join('') + '</div>';
+  var items = H.shop.slice().sort(function(a, b){ return (a.done === 'Y') - (b.done === 'Y'); });
+  h += '<div class="card"><div class="sec" style="color:var(--all)">Shopping list</div>' + (items.length ? items.map(function(s){
+    return '<div class="lrow"><button class="bx" data-a="shtog" data-id="' + esc(s.id) + '" aria-label="Check off">' + (s.done === 'Y' ? CHECK : '') + '</button><div class="g"' + (s.done === 'Y' ? ' style="text-decoration:line-through;opacity:.6"' : '') + '><b>' + esc(s.text) + '</b><small>' + esc(s.by) + '</small></div><button class="btn ghost sm" data-a="shdel" data-id="' + esc(s.id) + '">Remove</button></div>'; }).join('') : '<div class="muted">List is empty.</div>') +
+    '<div class="f" style="margin-top:10px"><input class="grow" id="si" placeholder="Add an item" maxlength="80" autocomplete="off"></div><button class="btn" data-a="shadd">Add as ' + myName() + '</button>' + (items.some(function(s){ return s.done === 'Y'; }) ? ' <button class="btn ghost" data-a="shclr">Clear checked</button>' : '') + '</div>';
+  var tos = KIDS.concat(['Mom', 'Dad']);
+  h += '<div class="card"><div class="sec" style="color:var(--all)">Kudos</div><div class="f"><select id="kto2">' + tos.map(function(n){ return '<option>' + n + '</option>'; }).join('') + '</select><input class="grow" id="kt2" placeholder="Say something nice" maxlength="140" autocomplete="off"></div><button class="btn" data-a="kdadd">Send as ' + myName() + '</button><div style="margin-top:10px">' + (H.kudos.length ? H.kudos.slice(0, 8).map(function(k){
+    return '<div class="lrow"><div class="g"><b>' + esc(k.to) + ': ' + esc(k.text) + '</b><small>from ' + esc(k.from) + ' · ' + shortDate(parse(k.created)) + '</small></div><button class="btn ghost sm" data-a="kddel" data-id="' + esc(k.id) + '">Remove</button></div>'; }).join('') : '<div class="muted">No kudos yet.</div>') + '</div></div>';
   return h;
 }
 function adminSettings(){
@@ -803,8 +818,15 @@ adminEl.addEventListener('click', function(e){
   var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), k = b.getAttribute('data-k'), val = function(i){ var x = document.getElementById(i); return x ? x.value : ''; };
   if (a === 'close') closeAdmin();
   else if (a === 'pin'){ A.pin = val('pinin'); loadAdmin(); }
-  else if (a === 'annadd'){ var at = val('an'); if (at.trim()) adminAct('addAnnouncement', { text: at, days: val('ad'), author: A.role === 'partner' ? 'Dad' : 'Mom' }, 'Posted.'); }
+  else if (a === 'annadd'){ var at = val('an'); if (at.trim()) adminAct('addAnnouncement', { text: at, days: val('ad'), author: myName() }, 'Posted.'); }
   else if (a === 'anndel') adminAct('deleteNote', { id: id }, 'Removed.');
+  else if (a === 'fnadd'){ var ft = val('fn'); if (ft.trim()) adminAct('addNote', { text: ft, days: val('fd'), author: myName() }, 'Posted.'); }
+  else if (a === 'shadd'){ var si = val('si'); if (si.trim()) adminAct('shopAdd', { text: si, by: myName() }); }
+  else if (a === 'shtog'){ var sr = S.home.shop.filter(function(s){ return s.id === id; })[0]; if (sr) adminAct('shopToggle', { id: id, done: sr.done !== 'Y' }); }
+  else if (a === 'shdel') adminAct('shopDelete', { id: id });
+  else if (a === 'shclr') adminAct('shopClear', {});
+  else if (a === 'kdadd'){ var kx2 = val('kt2'); if (kx2.trim()) adminAct('kudosAdd', { to: val('kto2'), text: kx2, from: myName() }, 'Sent.'); }
+  else if (a === 'kddel') adminAct('deleteKudos', { id: id }, 'Removed.');
   else if (a === 'ppsave'){ var pv = val('pp1'); adminAct('setPartnerPin', { newPin: pv }, 'Saved.'); }
   else if (a === 'ppoff') adminAct('setPartnerPin', { newPin: '' }, 'Turned off.');
   else if (a === 'atab'){ A.tab = b.getAttribute('data-t'); adminPaint(); }
