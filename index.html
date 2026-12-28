@@ -96,6 +96,17 @@ h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.1;text-wrap:balance}
 .bd .bi{flex:0 0 auto;font-size:22px;line-height:1.2}
 .bd.kudos{background:color-mix(in srgb,var(--zuri) 8%,transparent);border-radius:12px;padding-left:8px;padding-right:8px}
 .bd.me small b{color:var(--all)}
+.card.dedc{border:2px solid #C0392B;background:color-mix(in srgb,#C0392B 9%,var(--card))}
+.dedc .sec{color:#C0392B}
+.dedrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.dedrow:first-of-type{border-top:0}
+.dedrow .g{flex:1;min-width:0}.dedrow .g b{display:block;font-size:16px}.dedrow .g small{color:var(--muted)}
+.dedamt{font:800 22px var(--disp);color:#C0392B}
+.dedold{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;color:var(--muted)}
+.dedold small{opacity:.8}.dedold b{color:#C0392B;font-family:var(--disp)}
+.pasthead{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:0;cursor:pointer;color:inherit}
+.pasthead .arr{width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.pasthead .arr.open{transform:rotate(180deg)}
 .pbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:600}
 .shop{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .shop span{flex:1}
@@ -430,7 +441,7 @@ function store(k, v){ try { if (v === undefined) return localStorage.getItem(k);
 
 function winFor(centerMs){ return { from: iso(centerMs - 50 * DAYMS), to: iso(centerMs + 50 * DAYMS) }; }
 function applyLoad(r, w){
-  S.cfg = r.config; S.home = r.home || S.home; S.events = r.events; S.extras = r.extras; S.today = r.today; S.earn = r.earnings || null;
+  S.cfg = r.config; S.home = r.home || S.home; S.events = r.events; S.extras = r.extras; S.today = r.today; S.earn = r.earnings || null; S.deds = r.deductions || [];
   if (w){ S.win = w; S.checks = {}; }
   r.checks.forEach(function(k){ S.checks[k] = 1; });
 }
@@ -481,7 +492,7 @@ function paint(){
   var v = document.getElementById('view');
   if (!S.ready){ v.innerHTML = S.err ? '<div class="card away"><h3>Hang on</h3><p>' + esc(S.err) + '</p><p style="margin-top:12px"><button class="btn k" data-act="retry">Try again</button></p></div>' : '<div class="skel"></div><div class="skel" style="height:240px"></div>'; return; }
   if (!S.kid && S.tab !== 'month' && S.tab !== 'home'){ v.innerHTML = pickView(); return; }
-  v.innerHTML = S.tab === 'home' ? homeView() : S.tab === 'today' ? todayView() : S.tab === 'week' ? weekView() : monthView();
+  v.innerHTML = (S.parent ? '' : dedAlert()) + (S.tab === 'home' ? homeView() : S.tab === 'today' ? todayView() : S.tab === 'week' ? weekView() : monthView());
 }
 
 function lockView(){
@@ -523,9 +534,22 @@ function todayView(){
 
 function mine(x, k){ var w = x.who ? x.who.split(',') : []; return !w.length || w.indexOf(k) >= 0; }
 function forLabel(x){ var w = x.who ? x.who.split(',') : []; return w.length ? '<span class="for">For ' + esc(w.join(' + ')) + '</span>' : ''; }
+function dedAlert(){
+  if (!S.kid) return '';
+  var un = (S.deds || []).filter(function(d){ return d.kid === S.kid && !d.seen; });
+  if (!un.length) return '';
+  return '<div class="card dedc"><div class="sec">Heads up about your allowance</div>' + un.map(function(d){
+    return '<div class="dedrow"><div class="dedamt">−' + money(d.amount) + '</div><div class="g"><b>' + esc(d.note) + '</b><small>' + shortDate(parse(d.date)) + '</small></div><button class="btn sm" data-act="dedack" data-id="' + esc(d.id) + '">I understand</button></div>'; }).join('') +
+    '<div class="muted" style="margin-top:8px">This came out of your allowance. Tap I understand once you have read why. Talk to Nikki or Corey if you have questions.</div></div>';
+}
+function dedList(k){
+  var l = (S.deds || []).filter(function(d){ return d.kid === k && d.seen; }).slice(0, 5);
+  if (!l.length) return '';
+  return '<div class="deds"><div class="sec" style="margin-top:14px">Taken out earlier</div>' + l.map(function(d){ return '<div class="dedold"><span>' + esc(d.note) + ' <small>' + shortDate(parse(d.date)) + '</small></span><b>−' + money(d.amount) + '</b></div>'; }).join('') + '</div>';
+}
 function earnCard(k){
   var e = S.earn && S.earn[k]; if (!e) return '';
-  return '<div class="card earn"><div class="sec">Your money</div><div class="big">' + money(e.owed) + '</div><div class="lbl">' + (e.owed > 0 ? 'waiting for you' : 'nothing waiting right now') + '</div><div class="two"><div><b>' + money(e.week) + '</b><span>This week</span></div><div><b>' + money(e.lastWeek) + '</b><span>Last week</span></div><div><b>' + money(e.year) + '</b><span>This year</span></div></div><div class="note">Paid out so far: ' + money(e.paid) + '. Weekly pay shows up once it is approved.</div></div>';
+  return '<div class="card earn"><div class="sec">Your money</div><div class="big">' + money(e.owed) + '</div><div class="lbl">' + (e.owed > 0 ? 'waiting for you' : 'nothing waiting right now') + '</div><div class="two"><div><b>' + money(e.week) + '</b><span>This week</span></div><div><b>' + money(e.lastWeek) + '</b><span>Last week</span></div><div><b>' + money(e.year) + '</b><span>This year</span></div></div><div class="note">Paid out so far: ' + money(e.paid) + '. Weekly pay shows up once it is approved.</div>' + dedList(k) + '</div>';
 }
 function extrasCard(k){
   var list = S.extras.filter(function(x){ return mine(x, k) || x.doneBy === k; });
@@ -699,6 +723,7 @@ document.addEventListener('click', function(e){
   else if (a === 'home'){ S.tab = 'home'; S.date = S.today || localISO(); S.month = S.date.slice(0, 7); S.mday = S.date; paint(); window.scrollTo(0, 0); }
   else if (a === 'pexit'){ S.parent = false; S.kid = store('hb-kid') || null; if (KIDS.indexOf(S.kid) < 0) S.kid = null; paint(); }
   else if (a === 'fcgo'){ var fc = hv('fcode'); if (!fc) return; call('checkCode', { code: fc }).then(function(){ store('hb-code', fc); S.locked = false; S.lockErr = ''; S.ready = false; paint(); boot(); }).catch(function(err){ S.lockErr = err.message; paint(); }); }
+  else if (a === 'dedack'){ var did2 = el.getAttribute('data-id'); (S.deds || []).forEach(function(d){ if (d.id === did2) d.seen = S.today || localISO(); }); paint(); call('ackDeduct', { id: did2, kid: S.kid }).catch(function(){}); }
   else if (a === 'retry'){ S.err = ''; paint(); boot(); }
   else if (a === 'day'){ S.date = iso(parse(S.date) + (+el.getAttribute('data-n')) * DAYMS); ensureWin(parse(S.date)); paint(); }
   else if (a === 'wk'){ S.date = iso(parse(S.date) + (+el.getAttribute('data-n')) * 7 * DAYMS); ensureWin(parse(S.date)); paint(); }
@@ -781,11 +806,14 @@ function adminPaint(){
     tabs.map(function(t){ return '<button class="' + (A.tab === t[0] ? 'on' : '') + '" data-a="atab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' + body + '</div>';
   adminEl.scrollTop = scroll;
 }
-function typeLabel(l){ return l.type === 'weekly' ? 'Weekly pay' : l.type === 'extra' ? 'Extra job' : l.type === 'paid' ? 'Paid out' : 'Adjustment'; }
+function typeLabel(l){ return l.type === 'weekly' ? 'Weekly pay' : l.type === 'extra' ? 'Extra job' : l.type === 'paid' ? 'Paid out' : l.type === 'deduct' ? 'Taken out' : 'Adjustment'; }
+function dedForm(){
+  return '<div class="card"><div class="sec" style="color:#C0392B">Take money out</div><div class="muted" style="margin-bottom:8px">She sees the amount and your reason the next time she opens the app, and taps to confirm she read it.</div><div class="f"><select id="dk" aria-label="Who">' + KIDS.map(function(k){ return '<option>' + k + '</option>'; }).join('') + '</select><input class="narrow" id="da" inputmode="decimal" placeholder="$" aria-label="Amount"></div><div class="f"><input class="grow" id="dr" placeholder="Why, in plain words" maxlength="200" autocomplete="off"></div><button class="btn" data-a="dedgo">Take it out</button></div>';
+}
 function adminMoney(){
   var d = A.d, h = '<div class="bal">' + KIDS.map(function(k){
     return '<div class="balc" data-k="' + k + '"><small>' + k + ' is owed</small><b>' + money(d.balances[k]) + '</b><button data-a="payform" data-k="' + k + '">' + (d.balances[k] > 0 ? 'Mark paid' : 'Add note') + '</button></div>';
-  }).join('') + '</div><div id="payslot"></div>' + earnTable();
+  }).join('') + '</div><div id="payslot"></div>' + earnTable() + dedForm();
   // weekly approvals
   var weeks = []; var curMon = info(parse(S.today || localISO())).mon;
   for (var i = 1; i <= 8; i++) weeks.push(curMon - i * 7 * DAYMS);
@@ -802,7 +830,7 @@ function adminMoney(){
   if (pend.length) h += '<div class="card xcard"><div class="sec">' + pend.length + ' extra job' + (pend.length > 1 ? 's' : '') + ' waiting</div>' + pend.map(function(x){
     return '<div class="lrow" style="--c:var(--' + x.doneBy.toLowerCase() + ')"><i class="d"></i><div class="g"><b>' + esc(x.title) + '</b><small>' + esc(x.doneBy) + ' · ' + shortDate(parse(x.doneDate || localISO())) + '</small></div><span class="amt">' + money(x.price) + '</span><button class="btn sm" data-a="xok" data-id="' + esc(x.id) + '">Approve</button><button class="btn ghost sm" data-a="xno" data-id="' + esc(x.id) + '">Send back</button></div>'; }).join('') + '</div>';
   h += '<div class="card"><div class="sec" style="color:var(--muted)">Ledger</div>' + (d.ledger.length ? d.ledger.slice(0, 40).map(function(l){
-    var amt = +l.amount; return '<div class="lrow" style="--c:var(--' + l.kid.toLowerCase() + ')"><i class="d"></i><div class="g"><b>' + esc(l.kid) + ' · ' + typeLabel(l) + '</b><small>' + esc(l.note) + ' · ' + shortDate(parse(l.date)) + '</small></div><span class="amt' + (amt < 0 ? ' neg' : '') + '">' + (amt < 0 ? '−' : '+') + money(Math.abs(amt)).replace('-', '') + '</span><button class="btn ghost sm" data-a="undo" data-id="' + esc(l.id) + '" aria-label="Remove entry">Remove</button></div>'; }).join('') : '<div class="muted">Nothing yet. Approve a week or an extra job to start the tab.</div>') + '</div>';
+    var amt = +l.amount; return '<div class="lrow" style="--c:var(--' + l.kid.toLowerCase() + ')"><i class="d"></i><div class="g"><b>' + esc(l.kid) + ' · ' + typeLabel(l) + '</b><small>' + esc(l.note) + (l.type === 'deduct' ? (l.seen ? ' · seen ' + shortDate(parse(l.seen)) : ' · not seen yet') : '') + ' · ' + shortDate(parse(l.date)) + '</small></div><span class="amt' + (amt < 0 ? ' neg' : '') + '">' + (amt < 0 ? '−' : '+') + money(Math.abs(amt)).replace('-', '') + '</span><button class="btn ghost sm" data-a="undo" data-id="' + esc(l.id) + '" aria-label="Remove entry">Remove</button></div>'; }).join('') : '<div class="muted">Nothing yet. Approve a week or an extra job to start the tab.</div>') + '</div>';
   return h;
 }
 function earnTable(){
@@ -830,10 +858,15 @@ function adminExtras(){
 function adminEvents(){
   var d = A.d, h = '<div class="card"><div class="sec" style="color:var(--all)">Add an event</div><div class="f"><input class="grow" id="et" placeholder="What is it?" autocomplete="off"></div><div class="f"><input id="ed" type="date" aria-label="Date"><input id="ee" type="date" aria-label="End date (optional)" title="End date (optional)"><input id="etm" placeholder="Time, like 6:00 PM" autocomplete="off"><label class="chk"><input type="checkbox" id="eall"> All day</label><label class="chk"><input type="checkbox" id="ecd"> Countdown</label><select id="el"><option value="">No label</option>' + LABELS.map(function(l){ return '<option>' + l[0] + '</option>'; }).join('') + '</select><select id="ew"><option>All</option><option>Zuri</option><option>Jayden</option><option>Zayda</option></select></div><div class="muted" style="font-size:13px;margin:-4px 0 10px">End date is only for trips or multi-day stuff.</div><button class="btn" data-a="eadd">Add event</button></div>';
   var up = d.events.slice().sort(function(a, b){ return a.date < b.date ? -1 : 1; });
-  var cut = iso(parse(S.today || localISO()) - 7 * DAYMS);
-  var list = up.filter(function(e){ return (e.endDate || e.date) >= cut; });
-  h += '<div class="card"><div class="sec" style="color:var(--muted)">Coming up</div>' + (list.length ? list.map(function(e){
-    return '<div class="lrow" style="--c:' + evColor(e) + '"><i class="d"></i><div class="g"><b>' + esc(e.title) + '</b><small>' + shortDate(parse(e.date)) + (e.endDate ? ' to ' + shortDate(parse(e.endDate)) : '') + (isAll(e) ? ' · All day' : e.time ? ' · ' + esc(e.time) : '') + (e.label ? ' · ' + esc(e.label) : '') + ' · ' + esc(e.who === 'All' ? 'Everyone' : e.who) + '</small></div><button class="btn ghost sm" data-a="edel" data-id="' + esc(e.id) + '">Delete</button></div>'; }).join('') : '<div class="muted">No events yet.</div>') + '</div>';
+  var today = S.today || localISO();
+  var list = up.filter(function(e){ return (e.endDate || e.date) >= today; });
+  var past = up.filter(function(e){ return (e.endDate || e.date) < today; }).reverse();
+  function erow(e){
+    return '<div class="lrow" style="--c:' + evColor(e) + '"><i class="d"></i><div class="g"><b>' + esc(e.title) + '</b><small>' + shortDate(parse(e.date)) + (e.endDate ? ' to ' + shortDate(parse(e.endDate)) : '') + (isAll(e) ? ' · All day' : e.time ? ' · ' + esc(e.time) : '') + (e.label ? ' · ' + esc(e.label) : '') + ' · ' + esc(e.who === 'All' ? 'Everyone' : e.who) + '</small></div><button class="btn ghost sm" data-a="edel" data-id="' + esc(e.id) + '">Delete</button></div>'; }
+  h += '<div class="card"><div class="sec" style="color:var(--muted)">Coming up</div>' + (list.length ? list.map(erow).join('') : '<div class="muted">No events coming up.</div>') + '</div>';
+  if (past.length){
+    h += '<div class="card"><button class="pasthead" data-a="pasttog" aria-expanded="' + (S.pastOpen ? 'true' : 'false') + '"><span class="sec" style="color:var(--muted);margin:0">Past events (' + past.length + ')</span><svg class="arr' + (S.pastOpen ? ' open' : '') + '" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>' + (S.pastOpen ? '<div style="margin-top:8px">' + past.map(erow).join('') + '</div>' : '') + '</div>';
+  }
   return h;
 }
 function myName(){ return A.role === 'partner' ? 'Corey' : 'Nikki'; }
@@ -880,6 +913,7 @@ adminEl.addEventListener('click', function(e){
   if (a === 'close') closeAdmin();
   else if (a === 'fhome'){ S.parent = true; S.kid = null; S.tab = 'home'; S.date = S.today || localISO(); window.scrollTo(0, 0); closeAdmin(); }
   else if (a === 'pin'){ A.pin = val('pinin'); loadAdmin(); }
+  else if (a === 'pasttog'){ S.pastOpen = !S.pastOpen; adminPaint(); }
   else if (a === 'bdtype' || a === 'bdto'){ bdSet(a, b.getAttribute('data-v'), 'ab'); adminPaint(); }
   else if (a === 'bdpostA'){ bdPost('ab', myName(), true); }
   else if (a === 'annadd'){ var at = val('an'); if (at.trim()) adminAct('addAnnouncement', { text: at, days: val('ad'), author: myName() }, 'Posted.'); }
@@ -921,6 +955,7 @@ adminEl.addEventListener('click', function(e){
   }
   else if (a === 'paycancel') document.getElementById('payslot').innerHTML = '';
   else if (a === 'paygo') adminAct('pay', { kid: k, amount: val('pa'), note: val('pn') }, 'Marked paid.');
+  else if (a === 'dedgo'){ var dr = val('dr'); if (!dr.trim()){ toast('Add the reason first.'); return; } adminAct('deduct', { kid: val('dk'), amount: val('da'), reason: dr }, 'Taken out. They will see it.'); }
   else if (a === 'adjgo') adminAct('adjust', { kid: k, amount: val('pa'), note: val('pn') || 'Adjustment' }, 'Added.');
 });
 
