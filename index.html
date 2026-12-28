@@ -549,7 +549,7 @@ function dedList(k){
 }
 function earnCard(k){
   var e = S.earn && S.earn[k]; if (!e) return '';
-  return '<div class="card earn"><div class="sec">Your money</div><div class="big">' + money(e.owed) + '</div><div class="lbl">' + (e.owed > 0 ? 'waiting for you' : 'nothing waiting right now') + '</div><div class="two"><div><b>' + money(e.week) + '</b><span>This week</span></div><div><b>' + money(e.lastWeek) + '</b><span>Last week</span></div><div><b>' + money(e.year) + '</b><span>This year</span></div></div><div class="note">Paid out so far: ' + money(e.paid) + '. Weekly pay shows up once it is approved.</div>' + dedList(k) + '</div>';
+  return '<div class="card earn"><div class="sec">Your money</div><div class="big">' + money(e.owed) + '</div><div class="lbl">' + (e.owed > 0 ? 'waiting for you' : 'nothing waiting right now') + '</div><div class="two"><div><b>' + money(e.week) + '</b><span>This week</span></div><div><b>' + money(e.lastWeek) + '</b><span>Last week</span></div><div><b>' + money(e.year) + '</b><span>This year</span></div></div>' + dedList(k) + '</div>';
 }
 function extrasCard(k){
   var list = S.extras.filter(function(x){ return mine(x, k) || x.doneBy === k; });
