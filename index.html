@@ -376,7 +376,7 @@ function jobs(ms){
   z.push(I('z-reset','10 minute room reset'));
   out.Zuri.secs.push({ title: 'Today', scope: 'd', items: z });
   out.Zuri.secs.push({ title: 'This week', scope: 'w', items: t.type === 'A'
-    ? [I('z-w-bath','Bathroom reset','By Saturday\nClean counter\nTake out trash\nClean toilet'), I('z-w-laundry','Your laundry','Wash, fold, put away')]
+    ? [I('z-w-bath','Bathroom reset','By Saturday\nClean counter, take out trash, clean toilet'), I('z-w-laundry','Your laundry','Wash, fold, put away')]
     : [I('z-w-laundry','Your laundry','Wash, fold, put away'), I('z-w-micro','Clean the microwave','By Saturday'), I('z-w-vacd','Vacuum downstairs','By Saturday'), I('z-w-vacu','Vacuum upstairs','By Saturday')] });
 
   if (here){
@@ -394,7 +394,7 @@ function jobs(ms){
   }
   out.Jayden.secs.push({ title: 'This week', scope: 'w', items: t.type === 'A'
     ? [I('j-w-spot','Spot clean the pig cage','Monday or Tuesday'), I('j-w-full','Full pig cage clean','By Saturday'), I('j-w-vacd','Vacuum downstairs','By Saturday'), I('j-w-vacu','Vacuum upstairs','By Saturday'), I('j-w-laundry','Your laundry','Wash, fold, put away')]
-    : [I('j-w-bath','Bathroom reset','Wednesday or Thursday\nClean counter\nTake out trash\nClean toilet'), I('j-w-spot','Spot clean the pig cage','Wednesday or Thursday'), I('j-w-laundry','Your laundry','Wash, fold, put away')] });
+    : [I('j-w-bath','Bathroom reset','Wednesday or Thursday\nClean counter, take out trash, clean toilet'), I('j-w-spot','Spot clean the pig cage','Wednesday or Thursday'), I('j-w-laundry','Your laundry','Wash, fold, put away')] });
 
   var am = [I('y-am-dogs','Feed the dogs')];
   if (t.st === 'in' || t.st === 'away') am.push(I('y-am-pig','Feed the guinea pig','Jayden is at Dad\'s this morning'));
