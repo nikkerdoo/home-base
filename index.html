@@ -364,8 +364,11 @@ function jobs(ms){
   var out = { t: t, Zuri: { secs: [], away: null }, Jayden: { secs: [], away: null }, Zayda: { secs: [], away: null } };
   function I(id, label, sub){ return { id: id, label: label, sub: sub || '' }; }
 
+  var jHere = t.st === 'home' || t.st === 'out', wkday = t.dow <= 4;
   var z = [];
   if (!here) z.push(I('z-dishes','Do the dishes','Load + unload the dishwasher'));
+  if (wkday && !jHere) z.push(I('z-walk','Walk the dogs','After school'));
+  if (!jHere) z.push(I('z-cats','Feed the cats'));
   z.push(I('z-wipe','Wipe counters + stove','After dinner'));
   if (t.dow <= 3) z.push(I('z-hw','Help Zayda with homework','20 minutes'));
   if (lit === 'Z') z.push(I('z-litter','Scoop the litter box'));
@@ -379,12 +382,14 @@ function jobs(ms){
   if (here){
     var j = [I('j-dishes','Do the dishes','Load + unload the dishwasher')];
     if (t.st === 'home') j.push(I('j-pig','Feed the guinea pig','Morning'));
+    if (wkday && jHere) j.push(I('j-walk','Walk the dogs','Around lunch time'));
+    if (jHere) j.push(I('j-cats','Feed the cats'));
     if (lit === 'J') j.push(I('j-litter','Scoop the litter box'));
     if (trash === 'J') j.push(I('j-trash','Take the trash out','Tonight'));
     j.push(I('j-reset','10 minute room reset'));
     out.Jayden.secs.push({ title: 'Today', scope: 'd', items: j });
   } else {
-    if (t.st === 'out') out.Jayden.secs.push({ title: 'Before you go', scope: 'd', items: [I('j-pig','Feed the guinea pig','Morning')] });
+    if (t.st === 'out') out.Jayden.secs.push({ title: 'Before you go', scope: 'd', items: [I('j-pig','Feed the guinea pig','Morning')].concat(wkday ? [I('j-walk','Walk the dogs','Around lunch time')] : [], [I('j-cats','Feed the cats')]) });
     out.Jayden.away = { big: t.st === 'out' ? 'Heads to Dad\'s at 5pm' : 'At Dad\'s', small: 'Back ' + nextArrival(ms) + ' at 5pm' };
   }
   out.Jayden.secs.push({ title: 'This week', scope: 'w', items: t.type === 'A'
@@ -393,9 +398,10 @@ function jobs(ms){
 
   var am = [I('y-am-dogs','Feed the dogs')];
   if (t.st === 'in' || t.st === 'away') am.push(I('y-am-pig','Feed the guinea pig','Jayden is at Dad\'s this morning'));
-  am.push(I('y-am-bed','Make your bed'), I('y-am-dress','Get dressed'), I('y-am-teeth','Brush teeth'), I('y-am-hair','Brush hair'), I('y-am-shoes','Shoes + backpack by the door'));
+  am.push(I('y-am-bed','Make your bed'), I('y-am-dress','Get dressed'), I('y-am-teeth','Brush teeth'), I('y-am-hair','Brush hair'));
+  if (wkday) am.push(I('y-am-shoes','Shoes + backpack by the door'));
   out.Zayda.secs.push({ title: 'Morning', scope: 'd', items: am });
-  out.Zayda.secs.push({ title: 'Night', scope: 'd', items: [I('y-pm-plate','Clear your plate'), I('y-pm-dogs','Feed the dogs'), I('y-pm-hamper','Dirty clothes in the hamper'), I('y-pm-trash','Check the living room for trash','Before bed'), I('y-pm-teeth','Brush teeth'), I('y-pm-pj','Pajamas on'), I('y-pm-clothes','Lay out tomorrow\'s clothes')] });
+  out.Zayda.secs.push({ title: 'Night', scope: 'd', items: [I('y-pm-plate','Clear your plate'), I('y-pm-dogs','Feed the dogs'), I('y-pm-hamper','Dirty clothes in the hamper'), I('y-pm-trash','Check the living room for trash','Before bed'), I('y-pm-teeth','Brush teeth'), I('y-pm-pj','Pajamas on')].concat(t.dow === 4 || t.dow === 5 ? [] : [I('y-pm-clothes','Lay out tomorrow\'s clothes')]) });
   return out;
 }
 function ckey(kid, scope, ms, item){ var t = info(ms); return [kid, scope, scope === 'w' ? iso(t.mon) : iso(ms), item].join('|'); }
